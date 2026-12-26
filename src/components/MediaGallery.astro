@@ -1,0 +1,251 @@
+---
+import { Image } from 'astro:assets';
+
+import { getYouTubeEmbedUrl } from '../lib/media';
+import type { ProjectEntry } from '../lib/projects';
+
+interface Props {
+  projectId: string;
+  images: ProjectEntry['data']['images'];
+  video?: ProjectEntry['data']['video'];
+}
+
+const { projectId, images, video } = Astro.props;
+const totalMedia = images.length + (video ? 1 : 0);
+const initialCaption = images[0]?.caption ?? images[0]?.alt ?? '';
+const embedSrc = video ? getYouTubeEmbedUrl(video.url) : null;
+---
+
+<section aria-label="Project media gallery" data-gallery class="space-y-4">
+  <div class="relative aspect-square overflow-hidden rounded-2xl border border-line bg-paper-alt">
+    {images.map((item, idx) => (
+      <figure
+        data-gallery-slide
+        data-index={idx}
+        data-caption={item.caption ?? item.alt}
+        class:list={[
+          'absolute inset-0 size-full transition-opacity duration-200 ease-workshop',
+          idx === 0 ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0',
+        ]}
+      >
+        <Image
+          src={item.src}
+          alt={item.alt}
+          widths={[720, 1200, 1600]}
+          sizes="(max-width: 1024px) 100vw, 58vw"
+          loading={idx === 0 ? 'eager' : 'lazy'}
+          transition:name={idx === 0 ? `project-image-${projectId}` : undefined}
+          class="size-full object-cover"
+        />
+      </figure>
+    ))}
+
+    {video && (
+      <figure
+        data-gallery-slide
+        data-gallery-video-slide
+        data-index={images.length}
+        data-caption={video.caption ?? 'Print demo video on YouTube'}
+        class="pointer-events-none absolute inset-0 z-0 flex size-full items-center justify-center bg-ink opacity-0 transition-opacity duration-200 ease-workshop"
+      >
+        {embedSrc ? (
+          <iframe
+            data-gallery-iframe
+            data-src={embedSrc}
+            title={video.caption ?? 'Project demo video'}
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+              web-share;
+            "
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+            class="size-full border-0"
+          />
+        ) : (
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-10 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-paper-alt"
+          >
+            <span>Watch video demo</span>
+            <svg
+              viewBox="0 0 24 24"
+              class="size-4 text-ink-muted"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>
+        )}
+      </figure>
+    )}
+  </div>
+
+  <div class="flex items-start justify-between gap-4">
+    <div class="space-y-1">
+      <p data-gallery-caption class="text-sm leading-relaxed text-ink-secondary">
+        {initialCaption}
+      </p>
+      {video && (
+        <a
+          href={video.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 font-mono text-xs text-avocado transition-colors duration-150 hover:text-ink"
+        >
+          <span>Watch demo on YouTube</span>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      )}
+    </div>
+
+    {totalMedia > 1 && (
+      <span data-gallery-counter class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
+        1 / {totalMedia}
+      </span>
+    )}
+  </div>
+
+  {totalMedia > 1 && (
+    <div class="flex flex-wrap gap-3" role="tablist" aria-label="Select media">
+      {images.map((item, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-label={`View photo ${idx + 1}`}
+          data-gallery-thumb
+          data-index={idx}
+          class:list={[
+            'relative size-20 overflow-hidden rounded-lg border-2 bg-paper-alt transition-[border-color,opacity,transform] duration-150 ease-workshop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]',
+            idx === 0
+              ? 'border-ink opacity-100'
+              : 'border-line opacity-65 hover:border-line-strong hover:opacity-100',
+          ]}
+        >
+          <Image src={item.src} alt="" width={160} height={160} class="size-full object-cover" />
+        </button>
+      ))}
+
+      {video && (
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-label="Play YouTube demo video"
+          data-gallery-thumb
+          data-index={images.length}
+          class="relative flex size-20 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-lg border-2 border-line bg-ink text-paper opacity-75 transition-[border-color,opacity,transform] duration-150 ease-workshop hover:border-line-strong hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="7 5 19 12 7 19 7 5" />
+          </svg>
+          <span class="font-mono text-xs">Video</span>
+        </button>
+      )}
+    </div>
+  )}
+</section>
+
+<script>
+  function initGalleries(): void {
+    const galleries = document.querySelectorAll<HTMLElement>('[data-gallery]');
+
+    for (const gallery of galleries) {
+      if (gallery.dataset.galleryBound === 'true') {
+        continue;
+      }
+      gallery.dataset.galleryBound = 'true';
+
+      const slides = Array.from(gallery.querySelectorAll<HTMLElement>('[data-gallery-slide]'));
+      const thumbs = Array.from(
+        gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]'),
+      );
+      const captionEl = gallery.querySelector<HTMLElement>('[data-gallery-caption]');
+      const counterEl = gallery.querySelector<HTMLElement>('[data-gallery-counter]');
+      const iframeEl = gallery.querySelector<HTMLIFrameElement>('[data-gallery-iframe]');
+
+      if (slides.length <= 1) {
+        continue;
+      }
+
+      const activate = (targetIndex: number): void => {
+        slides.forEach((slide, idx) => {
+          const isActive = idx === targetIndex;
+          slide.classList.toggle('opacity-100', isActive);
+          slide.classList.toggle('z-10', isActive);
+          slide.classList.toggle('opacity-0', !isActive);
+          slide.classList.toggle('z-0', !isActive);
+          slide.classList.toggle('pointer-events-none', !isActive);
+
+          if (isActive && captionEl) {
+            captionEl.textContent = slide.dataset.caption ?? '';
+          }
+        });
+
+        thumbs.forEach((thumb, idx) => {
+          const isActive = idx === targetIndex;
+          thumb.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          thumb.classList.toggle('border-ink', isActive);
+          thumb.classList.toggle('opacity-100', isActive);
+          thumb.classList.toggle('border-line', !isActive);
+          thumb.classList.toggle('opacity-65', !isActive);
+        });
+
+        if (counterEl) {
+          counterEl.textContent = `${targetIndex + 1} / ${slides.length}`;
+        }
+
+        if (iframeEl) {
+          const isVideoSlide = slides[targetIndex]?.hasAttribute('data-gallery-video-slide');
+          const targetSrc = iframeEl.dataset.src ?? '';
+          if (isVideoSlide && iframeEl.src !== targetSrc) {
+            iframeEl.src = targetSrc;
+          } else if (!isVideoSlide && iframeEl.getAttribute('src')) {
+            iframeEl.removeAttribute('src');
+          }
+        }
+      };
+
+      for (const thumb of thumbs) {
+        thumb.addEventListener('click', () => {
+          const idx = Number(thumb.dataset.index ?? '0');
+          activate(idx);
+        });
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', initGalleries);
+</script>

@@ -1,0 +1,69 @@
+---
+import type { ProjectEntry } from '../lib/projects';
+
+interface Props {
+  prevProject: ProjectEntry | null;
+  nextProject: ProjectEntry | null;
+}
+
+const { prevProject, nextProject } = Astro.props;
+---
+
+<nav
+  aria-label="Adjacent builds"
+  class="mt-16 grid grid-cols-1 gap-4 border-t border-line pt-8 sm:grid-cols-2"
+>
+  {prevProject ? (
+    <a
+      href={`/projects/${prevProject.id}`}
+      class="group flex flex-col rounded-xl border border-line bg-surface p-5 transition-[border-color,background-color] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado"
+    >
+      <span class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted">
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5M11 18l-6-6 6-6" />
+        </svg>
+        <span>Previous build</span>
+      </span>
+      <span class="mt-2 text-base font-medium text-ink transition-colors duration-150 group-hover:text-avocado">
+        {prevProject.data.title}
+      </span>
+    </a>
+  ) : (
+    <div />
+  )}
+
+  {nextProject && (
+    <a
+      href={`/projects/${nextProject.id}`}
+      class="group flex flex-col items-start rounded-xl border border-line bg-surface p-5 transition-[border-color,background-color] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado sm:items-end"
+    >
+      <span class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted">
+        <span>Next build</span>
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </span>
+      <span class="mt-2 text-base font-medium text-ink transition-colors duration-150 group-hover:text-avocado">
+        {nextProject.data.title}
+      </span>
+    </a>
+  )}
+</nav>

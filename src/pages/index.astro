@@ -1,0 +1,51 @@
+---
+import CategoryFilter from '../components/CategoryFilter.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import WorkshopBaseline from '../components/WorkshopBaseline.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { extractCategories } from '../lib/project-utils';
+import { getPublishedProjects } from '../lib/projects';
+
+const projects = await getPublishedProjects();
+const categories = extractCategories(projects);
+const totalPhotos = projects.reduce((sum, project) => sum + project.data.images.length, 0);
+const totalVideos = projects.filter((project) => Boolean(project.data.video)).length;
+---
+
+<BaseLayout
+  title="Jorbuild — 3D printing and parametric CAD build log"
+  description="Everyday tools and desk pieces modeled in Build123d, printed in PETG on a Bambu Lab A1 with AMS Lite, and photographed off the build plate"
+>
+  <section class="mx-auto max-w-6xl px-6 pt-12 pb-8 sm:px-8 sm:pt-16 sm:pb-10">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <p class="font-mono text-xs text-ink-muted">Bambu Lab A1 · Build123d · PETG</p>
+        <h1 class="mt-3 text-4xl leading-[1.05] font-medium tracking-[-0.025em] text-ink sm:text-5xl">
+          Parametric 3D prints off the A1 plate
+        </h1>
+        <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+          Everyday tools and desk objects modeled in{' '}
+          <span class="font-medium text-ink">Build123d</span>, printed face-down on Textured PEI,
+          and documented straight from the workbench
+        </p>
+      </div>
+
+      <p class="font-mono text-xs text-ink-muted tabular-nums">
+        {projects.length} builds · {totalPhotos} photos
+        {totalVideos > 0 ? ` · ${totalVideos} ${totalVideos === 1 ? 'video' : 'videos'}` : ''}
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 sm:px-8" aria-label="Photographed builds">
+    <CategoryFilter categories={categories} totalCount={projects.length} />
+
+    <div data-project-grid class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project, index) => (
+        <ProjectCard project={project} index={index} featured={index === 0} />
+      ))}
+    </div>
+  </section>
+
+  <WorkshopBaseline />
+</BaseLayout>

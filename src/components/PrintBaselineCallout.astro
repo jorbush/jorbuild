@@ -1,0 +1,23 @@
+---
+const baselineTags = [
+  '0.20 mm layers',
+  'Arachne walls',
+  'Hilbert bottom',
+  '0.0 mm elephant foot',
+] as const;
+---
+
+<div class="rounded-2xl border border-line bg-paper-alt p-6">
+  <h3 class="font-mono text-xs text-ink-muted">Bambu Lab A1 baseline</h3>
+  <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+    Sliced for a <strong class="font-medium text-ink">0.4 mm nozzle</strong> on a{' '}
+    <strong class="font-medium text-ink">Textured PEI plate</strong> at{' '}
+    <strong class="font-medium text-ink">75–80 °C</strong> with cooling off for the first 3 layers
+    and supports disabled.
+  </p>
+  <div class="mt-4 flex flex-wrap gap-2 font-mono text-xs text-ink tabular-nums">
+    {baselineTags.map((tag) => (
+      <span class="rounded-md border border-line bg-surface px-2 py-1">{tag}</span>
+    ))}
+  </div>
+</div>

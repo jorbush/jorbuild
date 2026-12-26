@@ -1,0 +1,45 @@
+---
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+  isHome: boolean;
+}
+
+const { isHome } = Astro.props;
+---
+
+<header
+  transition:persist
+  class="sticky top-0 z-40 border-b border-line bg-paper/92 backdrop-blur-sm"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-8">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2 rounded-lg text-ink transition-opacity duration-150 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-avocado"
+    >
+      <span
+        class="flex size-8 items-center justify-center rounded-lg bg-ink text-paper"
+        aria-hidden="true"
+      >
+        <BrandMark />
+      </span>
+      <span class="text-base leading-none font-semibold">jorbuild</span>
+    </a>
+
+    <nav aria-label="Primary" class="flex items-center gap-1">
+      <a
+        href="/"
+        aria-current={isHome ? 'page' : undefined}
+        class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-paper-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado aria-[current=page]:text-ink"
+      >
+        Builds
+      </a>
+      <a
+        href="/#workshop"
+        class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-paper-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado"
+      >
+        Workshop
+      </a>
+    </nav>
+  </div>
+</header>

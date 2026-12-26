@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Warm workbench neutral ramp (from unslop warm light tokens) */
+  --color-paper: #f7f4ee;
+  --color-surface: #fdfbf7;
+  --color-paper-alt: #efe9df;
+  --color-line: rgb(31 27 22 / 0.08);
+  --color-line-strong: rgb(31 27 22 / 0.16);
+
+  /* Three neutral text roles */
+  --color-ink: #1f1b16;
+  --color-ink-secondary: #5e554a;
+  --color-ink-muted: #7b7266;
+
+  /* Single restrained accent drawn from the matte Avocado Green PETG filament */
+  --color-avocado: #3f5e2e;
+  --color-avocado-soft: #96b874;
+  --color-avocado-tint: #e8efe1;
+
+  /* Two intentional families: Instrument Sans + JetBrains Mono */
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Single easing curve across UI and View Transitions */
+  --ease-workshop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background-color: var(--color-avocado-tint);
+    color: var(--color-ink);
+  }
+}
+
+/* Unified ease-out curve for Astro View Transitions */
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Editorial build notes typography for Markdown content */
+.build-notes h2 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-ink);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.build-notes h2:first-child {
+  margin-top: 0;
+}
+
+.build-notes p {
+  font-size: 0.9375rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+
+.build-notes ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.build-notes li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.65;
+}
+
+.build-notes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--color-ink-muted);
+}
+
+.build-notes strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.build-notes code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--color-paper-alt);
+  border: 1px solid var(--color-line);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  color: var(--color-ink);
+}

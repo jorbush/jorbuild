@@ -1,0 +1,93 @@
+---
+interface Props {
+  categories: readonly string[];
+  totalCount: number;
+}
+
+const { categories, totalCount } = Astro.props;
+---
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
+    {categories.map((category, idx) => (
+      <button
+        type="button"
+        data-filter-btn
+        data-filter={category}
+        aria-pressed={idx === 0 ? 'true' : 'false'}
+        class:list={[
+          'inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 ease-workshop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]',
+          idx === 0
+            ? 'border-ink bg-ink text-paper'
+            : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink',
+        ]}
+      >
+        {category}
+      </button>
+    ))}
+  </div>
+
+  <p data-filter-count class="font-mono text-xs text-ink-muted tabular-nums">
+    {totalCount} {totalCount === 1 ? 'build' : 'builds'}
+  </p>
+</div>
+
+<script>
+  function initCategoryFilter(): void {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+    const countEl = document.querySelector<HTMLElement>('[data-filter-count]');
+
+    if (buttons.length === 0 || cards.length === 0) {
+      return;
+    }
+
+    const applyFilter = (selected: string): void => {
+      let visibleCount = 0;
+
+      for (const card of cards) {
+        const matches = selected === 'All' || card.dataset.category === selected;
+        card.hidden = !matches;
+        if (matches) {
+          visibleCount += 1;
+        }
+      }
+
+      for (const button of buttons) {
+        const isActive = button.dataset.filter === selected;
+        button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        button.classList.toggle('border-ink', isActive);
+        button.classList.toggle('bg-ink', isActive);
+        button.classList.toggle('text-paper', isActive);
+        button.classList.toggle('border-line', !isActive);
+        button.classList.toggle('bg-surface', !isActive);
+        button.classList.toggle('text-ink-secondary', !isActive);
+      }
+
+      if (countEl) {
+        const noun = visibleCount === 1 ? 'build' : 'builds';
+        countEl.textContent = `${visibleCount} ${noun}`;
+      }
+    };
+
+    for (const button of buttons) {
+      if (button.dataset.filterBound === 'true') {
+        continue;
+      }
+      button.dataset.filterBound = 'true';
+
+      button.addEventListener('click', () => {
+        const selected = button.dataset.filter ?? 'All';
+        if (typeof document.startViewTransition === 'function') {
+          document.startViewTransition(() => {
+            applyFilter(selected);
+          });
+        } else {
+          applyFilter(selected);
+        }
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initCategoryFilter);
+</script>

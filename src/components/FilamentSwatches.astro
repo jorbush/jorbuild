@@ -1,0 +1,24 @@
+---
+import { FILAMENT_META, type FilamentKey } from '../lib/filaments';
+
+interface Props {
+  filaments: readonly FilamentKey[];
+  size?: 'sm' | 'md';
+}
+
+const { filaments, size = 'sm' } = Astro.props;
+const dotSize = size === 'sm' ? 'size-2.5' : 'size-3';
+---
+
+<div class="inline-flex items-center gap-1.5" aria-label="Filament colors">
+  {filaments.map((filament) => {
+    const meta = FILAMENT_META[filament];
+    return (
+      <span
+        title={meta.label}
+        class:list={[dotSize, 'shrink-0 rounded-full border']}
+        style={`background-color: ${meta.swatch}; border-color: ${meta.ring};`}
+      />
+    );
+  })}
+</div>
