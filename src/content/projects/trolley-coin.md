@@ -1,6 +1,6 @@
 ---
-title: €1 trolley coin and snap holder
-shortTitle: Trolley coin
+title: Jorbites Trolley Coin
+shortTitle: Trolley Coin
 summary: Reusable 2.5 g €1 shopping cart token paired with a compliant PETG C-arm keyring holder that locks along Z with zero supports
 category: Everyday carry
 series: Jorbites

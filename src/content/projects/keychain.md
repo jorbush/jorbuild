@@ -1,5 +1,5 @@
 ---
-title: 3-color face-down keychain
+title: Jorbites Keychain
 shortTitle: Keychain
 summary: Flush three-color PETG pill fob printed face-down on Textured PEI for a matte, snag-free surface with zero post-processing
 category: Everyday carry

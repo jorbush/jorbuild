@@ -1,6 +1,6 @@
 ---
-title: Magnetic bottle opener
-shortTitle: Bottle opener
+title: Jorbites Bottle Opener
+shortTitle: Bottle Opener
 summary: Steel-edged crown-cap opener with a real €0.05 coin sealed mid-print at Layer 23 and dual rear fridge magnet wells
 category: Kitchen & cooking
 series: Jorbites

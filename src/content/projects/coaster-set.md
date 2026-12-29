@@ -1,6 +1,6 @@
 ---
-title: Coaster set and minimalist caddy
-shortTitle: Coaster set
+title: Jorbites Coaster Set
+shortTitle: Coaster Set
 summary: Four rounded-square PETG coasters with recessed condensation drip moats, paired with a pinch-notch caddy and dovetail badge
 category: Kitchen & cooking
 series: Jorbites

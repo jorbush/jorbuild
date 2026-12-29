@@ -1,6 +1,6 @@
 ---
-title: Spaghetti portion measurer (1–4 servings)
-shortTitle: Spaghetti measurer
+title: Jorbites Spaghetti Measurer
+shortTitle: Spaghetti Measurer
 summary: Tapered chef's paddle with calibrated 1–4 dry spaghetti serving holes, Avocado Green numerals and a flush Textured PEI finish
 category: Kitchen & cooking
 series: Jorbites

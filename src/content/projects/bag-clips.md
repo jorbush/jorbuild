@@ -1,6 +1,6 @@
 ---
-title: Heavy-duty PETG bag clips
-shortTitle: Bag clips
+title: Jorbites Bag Clips
+shortTitle: Bag Clips
 summary: Print-in-place compliant living-hinge clips with interlocking S-wave jaws, one-thumb snap clasp and a slide-in brand badge
 category: Kitchen & cooking
 series: Jorbites

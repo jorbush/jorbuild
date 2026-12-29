@@ -1,6 +1,6 @@
 ---
-title: Kitchen recipe phone stand
-shortTitle: Phone stand
+title: Jorbites Phone Stand
+shortTitle: Phone Stand
 summary: Flat-pack 3-piece interlocking countertop stand angled at 60° with splash-safe elevation, USB-C clearance and chin branding
 category: Kitchen & cooking
 series: Jorbites

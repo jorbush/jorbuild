@@ -1,6 +1,6 @@
 ---
-title: Golden avocado-spoon contest trophy
-shortTitle: Contest trophy
+title: Jorbites Trophy
+shortTitle: Trophy
 summary: Modular cooking contest award pairing a coin-weighted Black PETG plinth with a mirror-gloss PLA Silk Gold sculpture and face-down brand plaque
 category: Awards & display
 series: Jorbites
