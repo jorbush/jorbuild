@@ -32,7 +32,7 @@ Jorbuild is a static Astro site designed as a fast, low-maintenance 3D printing 
 
 Pure domain logic is separated from Astro's `astro:content` virtual module so helper functions can be unit-tested directly in Node without mocking Astro's runtime:
 
-- `src/lib/filaments.ts` — Single source of truth for filament keys (`FILAMENT_KEYS`), swatch metadata (`FILAMENT_META`), and the workshop palette (`WORKSHOP_FILAMENTS`).
+- `src/lib/filaments.ts` — Single source of truth for filament keys (`FILAMENT_KEYS`), swatch metadata (`FILAMENT_META`), and the desk filament list (`SETUP_FILAMENTS`).
 - `src/lib/media.ts` — YouTube ID/embed URL parsing (`getYouTubeId`, `getYouTubeEmbedUrl`) and media count formatting (`formatMediaLabel`).
 - `src/lib/source-url.ts` — Formats per-project repository URLs into concise human-readable labels (`getSourceLabel`).
 - `src/lib/project-utils.ts` — Pure filtering (`filterPublishedProjects`), sorting (`sortProjects`), category derivation (`extractCategories`), and adjacent-build calculation (`getAdjacentProjects`).
@@ -42,7 +42,7 @@ Pure domain logic is separated from Astro's `astro:content` virtual module so he
 
 ### Homepage (`src/pages/index.astro`)
 
-- Renders the intro header, `CategoryFilter.astro`, the build grid (`ProjectCard.astro`), and `WorkshopBaseline.astro`.
+- Renders the intro header, `CategoryFilter.astro`, the build grid (`ProjectCard.astro`), and `SetupSection.astro` (with a custom Bambu Lab A1 + AMS Lite technical illustration).
 - The first build (`index === 0`) is rendered with `featured={true}` as a full-width 12-column split card above the 3-column grid.
 - Category filtering runs client-side with `document.startViewTransition` when supported and binds cleanly on `astro:page-load`.
 
@@ -50,7 +50,7 @@ Pure domain logic is separated from Astro's `astro:content` virtual module so he
 
 - Static paths are generated strictly from `getPublishedProjects()` (`images.length > 0`).
 - Named View Transitions (`transition:name="project-image-<id>"` and `project-title-<id>`) morph the clicked card photo and heading into the detail view.
-- Composes `MediaGallery.astro`, `ProjectSpecsCard.astro`, rendered Markdown build notes, `PrintBaselineCallout.astro`, and `AdjacentProjectsNav.astro`.
+- Composes `MediaGallery.astro`, `ProjectSpecsCard.astro`, rendered Markdown build notes, and `AdjacentProjectsNav.astro`.
 
 ## Media & bandwidth strategy
 

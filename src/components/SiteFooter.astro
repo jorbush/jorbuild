@@ -1,13 +1,40 @@
-<footer class="mt-20 border-t border-line">
-  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span class="text-sm font-medium text-ink">jorbuild</span>
-      <span class="text-line-strong" aria-hidden="true">
-        /
-      </span>
-      <span class="font-mono">Build123d · Bambu Lab A1 + AMS Lite · PETG</span>
-    </div>
+---
+import { SITE_LINKS } from '../lib/seo';
 
-    <p class="font-mono text-ink-muted">Source CAD and .3MF plates linked per build</p>
+const footerLinks = [
+  { label: 'MakerWorld', href: SITE_LINKS.makerworld },
+  { label: 'GitHub', href: SITE_LINKS.github },
+  { label: 'Repo', href: SITE_LINKS.sourceRepo },
+] as const;
+---
+
+<footer class="mt-20 border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <span class="text-sm font-medium text-ink">jorbuild</span>
+
+    <nav aria-label="External links" class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono">
+      {footerLinks.map((link) => (
+        <a
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-avocado"
+        >
+          <span>{link.label}</span>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      ))}
+    </nav>
   </div>
 </footer>

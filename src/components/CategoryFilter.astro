@@ -28,7 +28,7 @@ const { categories, totalCount } = Astro.props;
   </div>
 
   <p data-filter-count class="font-mono text-xs text-ink-muted tabular-nums">
-    {totalCount} {totalCount === 1 ? 'build' : 'builds'}
+    {totalCount} {totalCount === 1 ? 'project' : 'projects'}
   </p>
 </div>
 
@@ -65,7 +65,7 @@ const { categories, totalCount } = Astro.props;
       }
 
       if (countEl) {
-        const noun = visibleCount === 1 ? 'build' : 'builds';
+        const noun = visibleCount === 1 ? 'project' : 'projects';
         countEl.textContent = `${visibleCount} ${noun}`;
       }
     };

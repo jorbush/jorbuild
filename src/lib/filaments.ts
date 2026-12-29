@@ -36,4 +36,4 @@ export const FILAMENT_META: Record<FilamentKey, FilamentInfo> = {
   },
 };
 
-export const WORKSHOP_FILAMENTS: readonly FilamentKey[] = ['black', 'white', 'avocado'];
+export const SETUP_FILAMENTS: readonly FilamentKey[] = ['black', 'white', 'avocado', 'silk-gold'];

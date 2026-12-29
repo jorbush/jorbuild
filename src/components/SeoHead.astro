@@ -1,0 +1,56 @@
+---
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_SITE_URL,
+  SITE_NAME,
+  formatPageTitle,
+  toAbsoluteUrl,
+} from '../lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = DEFAULT_DESCRIPTION,
+  ogType = 'website',
+  ogImage,
+  ogImageAlt,
+  jsonLd,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL(DEFAULT_SITE_URL);
+const fullTitle = formatPageTitle(title);
+const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteBase);
+const resolvedOgImage = ogImage ? toAbsoluteUrl(ogImage, siteBase) : undefined;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#f7f4ee" />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+{resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+{resolvedOgImage && ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+
+<meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+{resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+{resolvedOgImage && ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
+
+{jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
