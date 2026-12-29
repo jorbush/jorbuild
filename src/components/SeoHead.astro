@@ -13,6 +13,8 @@ interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string;
   ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -22,6 +24,8 @@ const {
   ogType = 'website',
   ogImage,
   ogImageAlt,
+  ogImageWidth,
+  ogImageHeight,
   jsonLd,
 } = Astro.props;
 
@@ -45,6 +49,12 @@ const resolvedOgImage = ogImage ? toAbsoluteUrl(ogImage, siteBase) : undefined;
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
 {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+{resolvedOgImage && ogImageWidth && (
+  <meta property="og:image:width" content={String(ogImageWidth)} />
+)}
+{resolvedOgImage && ogImageHeight && (
+  <meta property="og:image:height" content={String(ogImageHeight)} />
+)}
 {resolvedOgImage && ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
 
 <meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />

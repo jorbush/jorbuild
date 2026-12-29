@@ -1,7 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
-
-import setupIllustration from '../assets/setup/bambu-a1-setup.jpg';
 import CategoryFilter from '../components/CategoryFilter.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SetupSection from '../components/SetupSection.astro';
@@ -13,13 +10,6 @@ import { DEFAULT_DESCRIPTION, DEFAULT_SITE_URL, buildWebsiteJsonLd } from '../li
 const projects = await getPublishedProjects();
 const categories = extractCategories(projects);
 
-const leadCover = projects[0]?.data.images[0];
-const ogImageAsset = await getImage({
-  src: leadCover?.src ?? setupIllustration,
-  width: 1200,
-  format: 'jpeg',
-});
-
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? DEFAULT_SITE_URL;
 const jsonLd = buildWebsiteJsonLd(siteUrl, DEFAULT_DESCRIPTION);
 ---
@@ -27,8 +17,10 @@ const jsonLd = buildWebsiteJsonLd(siteUrl, DEFAULT_DESCRIPTION);
 <BaseLayout
   description={DEFAULT_DESCRIPTION}
   ogType="website"
-  ogImage={ogImageAsset.src}
-  ogImageAlt={leadCover?.alt ?? 'Jorbuild 3D printed projects'}
+  ogImage="/og-home.png"
+  ogImageAlt="Jorbuild — My 3D printed projects"
+  ogImageWidth={1200}
+  ogImageHeight={630}
   jsonLd={jsonLd}
 >
   <section class="mx-auto max-w-6xl px-6 pt-12 pb-8 sm:px-8 sm:pt-16 sm:pb-10">

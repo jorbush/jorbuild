@@ -13,10 +13,13 @@ interface Props {
   ogType?: 'website' | 'article';
   ogImage?: string;
   ogImageAlt?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, ogType, ogImage, ogImageAlt, jsonLd } = Astro.props;
+const { title, description, ogType, ogImage, ogImageAlt, ogImageWidth, ogImageHeight, jsonLd } =
+  Astro.props;
 const isHome = Astro.url.pathname === '/';
 ---
 
@@ -38,6 +41,8 @@ const isHome = Astro.url.pathname === '/';
       ogType={ogType}
       ogImage={ogImage}
       ogImageAlt={ogImageAlt}
+      ogImageWidth={ogImageWidth}
+      ogImageHeight={ogImageHeight}
       jsonLd={jsonLd}
     />
     <ClientRouter />
