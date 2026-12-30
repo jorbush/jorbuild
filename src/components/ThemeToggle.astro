@@ -1,0 +1,94 @@
+---
+import { type Locale, getUiCopy } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getUiCopy(locale).theme;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-label-dark={copy.switchToDark}
+  data-label-light={copy.switchToLight}
+  aria-label={copy.toggleLabel}
+  title={copy.toggleLabel}
+  class="inline-flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-[background-color,border-color,color,transform] duration-150 ease-workshop hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]"
+>
+  <svg
+    viewBox="0 0 24 24"
+    class="size-4 dark:hidden"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+  </svg>
+  <svg
+    viewBox="0 0 24 24"
+    class="hidden size-4 dark:block"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+</button>
+
+<script>
+  const THEME_STORAGE_KEY = 'jorbuild-theme';
+
+  function updateThemeMeta(isDark: boolean): void {
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.content = isDark ? '#161513' : '#f7f4ee';
+    }
+  }
+
+  function syncButtons(): void {
+    const isDark = document.documentElement.classList.contains('dark');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    for (const button of buttons) {
+      const nextLabel = isDark
+        ? (button.dataset.labelLight ?? 'Switch to light theme')
+        : (button.dataset.labelDark ?? 'Switch to dark theme');
+      button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      button.setAttribute('aria-label', nextLabel);
+      button.title = nextLabel;
+    }
+    updateThemeMeta(isDark);
+  }
+
+  function initThemeToggle(): void {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    for (const button of buttons) {
+      if (button.dataset.themeBound === 'true') {
+        continue;
+      }
+      button.dataset.themeBound = 'true';
+      button.addEventListener('click', () => {
+        const nextIsDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextIsDark);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? 'dark' : 'light');
+        } catch {
+          // Ignore storage restrictions
+        }
+        syncButtons();
+      });
+    }
+    syncButtons();
+  }
+
+  document.addEventListener('astro:page-load', initThemeToggle);
+</script>

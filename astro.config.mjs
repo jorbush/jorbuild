@@ -4,7 +4,25 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://jorbuild.vercel.app',
-  integrations: [sitemap()],
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'es', 'ca'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+  integrations: [
+    sitemap({
+      i18n: {
+        defaultLocale: 'en',
+        locales: {
+          en: 'en',
+          es: 'es',
+          ca: 'ca',
+        },
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     build: {

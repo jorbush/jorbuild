@@ -1,3 +1,12 @@
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  type Locale,
+  getHomePath,
+  getProjectPath,
+  localizePath,
+} from '../i18n/ui';
+
 export const SITE_NAME = 'Jorbuild';
 export const DEFAULT_SITE_URL = 'https://jorbuild.vercel.app';
 export const DEFAULT_DESCRIPTION = 'Things that I have built with my 3D printer';
@@ -27,12 +36,34 @@ export function toAbsoluteUrl(
   }
 }
 
-export function buildWebsiteJsonLd(siteUrl: string, description: string): Record<string, unknown> {
+export function buildAlternateLinks(
+  pathname: string,
+  siteBase: string | URL = DEFAULT_SITE_URL,
+): Array<{ hreflang: string; href: string }> {
+  const alternates: Array<{ hreflang: string; href: string }> = LOCALES.map((locale) => ({
+    hreflang: locale,
+    href: toAbsoluteUrl(localizePath(pathname, locale), siteBase),
+  }));
+
+  alternates.push({
+    hreflang: 'x-default',
+    href: toAbsoluteUrl(localizePath(pathname, DEFAULT_LOCALE), siteBase),
+  });
+
+  return alternates;
+}
+
+export function buildWebsiteJsonLd(
+  siteUrl: string,
+  description: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE_NAME,
-    url: siteUrl,
+    url: toAbsoluteUrl(getHomePath(locale), siteUrl),
+    inLanguage: locale,
     description,
     author: {
       '@type': 'Person',
@@ -54,23 +85,27 @@ export interface ProjectJsonLdInput {
   material: string;
   sourceUrl?: string;
   videoUrl?: string;
+  locale?: Locale;
 }
 
 export function buildProjectJsonLd(input: ProjectJsonLdInput): Record<string, unknown> {
-  const pageUrl = toAbsoluteUrl(`/projects/${input.slug}`, input.siteUrl);
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const homeUrl = toAbsoluteUrl(getHomePath(locale), input.siteUrl);
+  const pageUrl = toAbsoluteUrl(getProjectPath(input.slug, locale), input.siteUrl);
 
   const creativeWork: Record<string, unknown> = {
     '@type': 'CreativeWork',
     name: input.title,
     description: input.description,
     url: pageUrl,
+    inLanguage: locale,
     datePublished: input.datePublished.toISOString().slice(0, 10),
     genre: input.category,
     material: input.material,
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_NAME,
-      url: input.siteUrl,
+      url: homeUrl,
     },
   };
 
@@ -98,7 +133,7 @@ export function buildProjectJsonLd(input: ProjectJsonLdInput): Record<string, un
         '@type': 'ListItem',
         position: 1,
         name: SITE_NAME,
-        item: input.siteUrl,
+        item: homeUrl,
       },
       {
         '@type': 'ListItem',

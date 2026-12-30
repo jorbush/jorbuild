@@ -1,32 +1,48 @@
 ---
+import { DEFAULT_LOCALE, type Locale, getUiCopy } from '../i18n/ui';
+import type { FilamentKey } from '../lib/filaments';
 import type { ProjectEntry } from '../lib/projects';
 import { getSourceLabel } from '../lib/source-url';
 import FilamentSwatches from './FilamentSwatches.astro';
 
 interface Props {
-  data: ProjectEntry['data'];
+  specs: ProjectEntry['data']['specs'];
+  filaments: readonly FilamentKey[];
+  sourceUrl?: string;
+  sourceLabel?: string;
+  videoUrl?: string;
+  locale?: Locale;
 }
 
-const { data } = Astro.props;
-const sourceLabel = data.sourceUrl ? getSourceLabel(data.sourceUrl, data.sourceLabel) : null;
+const {
+  specs,
+  filaments,
+  sourceUrl,
+  sourceLabel: explicitSourceLabel,
+  videoUrl,
+  locale = DEFAULT_LOCALE,
+} = Astro.props;
+
+const copy = getUiCopy(locale).specs;
+const sourceLabel = sourceUrl ? getSourceLabel(sourceUrl, explicitSourceLabel) : null;
 
 const specRows = [
-  { label: 'Dimensions', value: data.specs.dimensions, mono: true },
-  { label: 'Filament weight', value: data.specs.weight, mono: true },
-  { label: 'Color palette', value: data.specs.colors, mono: false },
-  { label: 'AMS swaps', value: data.specs.swaps, mono: true },
-  { label: 'Material', value: data.specs.material, mono: false },
-  { label: 'Extra hardware', value: data.specs.hardware, mono: false },
-  { label: 'Supports', value: data.specs.supports, mono: false },
-  { label: 'CAD source', value: data.specs.cad, mono: false },
+  { label: copy.dimensions, value: specs.dimensions, mono: true },
+  { label: copy.weight, value: specs.weight, mono: true },
+  { label: copy.colors, value: specs.colors, mono: false },
+  { label: copy.swaps, value: specs.swaps, mono: true },
+  { label: copy.material, value: specs.material, mono: false },
+  { label: copy.hardware, value: specs.hardware, mono: false },
+  { label: copy.supports, value: specs.supports, mono: false },
+  { label: copy.cad, value: specs.cad, mono: false },
 ];
 ---
 
 <aside class="lg:sticky lg:top-24 lg:col-span-5">
-  <div class="rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgb(31_27_22/0.05)]">
+  <div class="rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgb(31_27_22/0.05)] dark:shadow-none">
     <div class="flex items-center justify-between gap-3 border-b border-line pb-4">
-      <h2 class="text-base font-medium text-ink">Print specifications</h2>
-      <FilamentSwatches filaments={data.filaments} size="md" />
+      <h2 class="text-base font-medium text-ink">{copy.heading}</h2>
+      <FilamentSwatches filaments={filaments} size="md" locale={locale} />
     </div>
 
     <dl class="divide-y divide-line">
@@ -45,17 +61,17 @@ const specRows = [
       ))}
     </dl>
 
-    {(data.sourceUrl || data.video) && (
+    {(sourceUrl || videoUrl) && (
       <div class="mt-5 flex flex-col gap-3 border-t border-line pt-5">
-        {data.sourceUrl && (
+        {sourceUrl && (
           <div class="space-y-2">
             <a
-              href={data.sourceUrl}
+              href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-paper transition-[background-color,transform] duration-150 ease-workshop hover:bg-avocado focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]"
             >
-              <span>Download .3MF, STEP and CAD</span>
+              <span>{copy.downloadCta}</span>
               <svg
                 viewBox="0 0 24 24"
                 class="size-4"
@@ -75,14 +91,14 @@ const specRows = [
           </div>
         )}
 
-        {data.video && (
+        {videoUrl && (
           <a
-            href={data.video.url}
+            href={videoUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-line bg-paper-alt px-4 text-sm font-medium text-ink transition-[border-color,background-color,transform] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]"
           >
-            <span>Watch demo on YouTube</span>
+            <span>{copy.watchYoutube}</span>
             <svg
               viewBox="0 0 24 24"
               class="size-4 text-ink-muted"

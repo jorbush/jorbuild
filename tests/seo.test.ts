@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   SITE_NAME,
+  buildAlternateLinks,
   buildProjectJsonLd,
   buildWebsiteJsonLd,
   formatPageTitle,
@@ -37,6 +38,17 @@ describe('toAbsoluteUrl', () => {
   });
 });
 
+describe('buildAlternateLinks', () => {
+  it('generates hreflang links for en, es, ca, and x-default', () => {
+    expect(buildAlternateLinks('/es/projects/trophy', 'https://jorbuild.vercel.app')).toEqual([
+      { hreflang: 'en', href: 'https://jorbuild.vercel.app/projects/trophy' },
+      { hreflang: 'es', href: 'https://jorbuild.vercel.app/es/projects/trophy' },
+      { hreflang: 'ca', href: 'https://jorbuild.vercel.app/ca/projects/trophy' },
+      { hreflang: 'x-default', href: 'https://jorbuild.vercel.app/projects/trophy' },
+    ]);
+  });
+});
+
 describe('buildWebsiteJsonLd', () => {
   it('creates a valid WebSite JSON-LD object with author links', () => {
     const data = buildWebsiteJsonLd('https://jorbuild.vercel.app', '3D printing build log');
@@ -44,7 +56,8 @@ describe('buildWebsiteJsonLd', () => {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'Jorbuild',
-      url: 'https://jorbuild.vercel.app',
+      url: 'https://jorbuild.vercel.app/',
+      inLanguage: 'en',
       description: '3D printing build log',
       author: {
         '@type': 'Person',

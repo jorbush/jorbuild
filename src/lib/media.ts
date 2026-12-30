@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale, getUiCopy } from '../i18n/ui';
+
 export function getYouTubeId(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
@@ -34,7 +36,12 @@ export function getYouTubeEmbedUrl(rawUrl: string): string | null {
   return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
 }
 
-export function formatMediaLabel(photoCount: number, hasVideo: boolean): string {
-  const photoPart = photoCount === 1 ? '1 photo' : `${photoCount} photos`;
-  return hasVideo ? `${photoPart} · video` : photoPart;
+export function formatMediaLabel(
+  photoCount: number,
+  hasVideo: boolean,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const copy = getUiCopy(locale).card;
+  const photoPart = photoCount === 1 ? copy.photoSingular : `${photoCount} ${copy.photoPlural}`;
+  return hasVideo ? `${photoPart} · ${copy.videoSuffix}` : photoPart;
 }

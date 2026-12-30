@@ -1,13 +1,15 @@
 ---
+import { DEFAULT_LOCALE, LOCALE_META, type Locale, getUiCopy } from '../i18n/ui';
 import {
-  DEFAULT_DESCRIPTION,
   DEFAULT_SITE_URL,
   SITE_NAME,
+  buildAlternateLinks,
   formatPageTitle,
   toAbsoluteUrl,
 } from '../lib/seo';
 
 interface Props {
+  locale?: Locale;
   title?: string;
   description?: string;
   ogType?: 'website' | 'article';
@@ -19,8 +21,9 @@ interface Props {
 }
 
 const {
+  locale = DEFAULT_LOCALE,
   title,
-  description = DEFAULT_DESCRIPTION,
+  description = getUiCopy(locale).hero.description,
   ogType = 'website',
   ogImage,
   ogImageAlt,
@@ -33,6 +36,8 @@ const siteBase = Astro.site ?? new URL(DEFAULT_SITE_URL);
 const fullTitle = formatPageTitle(title);
 const canonicalUrl = toAbsoluteUrl(Astro.url.pathname, siteBase);
 const resolvedOgImage = ogImage ? toAbsoluteUrl(ogImage, siteBase) : undefined;
+const alternateLinks = buildAlternateLinks(Astro.url.pathname, siteBase);
+const ogLocale = LOCALE_META[locale].ogLocale;
 ---
 
 <title>{fullTitle}</title>
@@ -41,10 +46,13 @@ const resolvedOgImage = ogImage ? toAbsoluteUrl(ogImage, siteBase) : undefined;
 <meta name="theme-color" content="#f7f4ee" />
 <link rel="canonical" href={canonicalUrl} />
 <link rel="sitemap" href="/sitemap-index.xml" />
+{alternateLinks.map((alt) => (
+  <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+))}
 
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content={SITE_NAME} />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content={ogLocale} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />

@@ -1,0 +1,56 @@
+---
+import { DEFAULT_LOCALE, type Locale, getUiCopy } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { extractCategories } from '../lib/project-utils';
+import { getPublishedProjects } from '../lib/projects';
+import { DEFAULT_SITE_URL, buildWebsiteJsonLd } from '../lib/seo';
+import CategoryFilter from './CategoryFilter.astro';
+import ProjectCard from './ProjectCard.astro';
+import SetupSection from './SetupSection.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const copy = getUiCopy(locale);
+const projects = await getPublishedProjects();
+const categories = extractCategories(projects);
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? DEFAULT_SITE_URL;
+const jsonLd = buildWebsiteJsonLd(siteUrl, copy.hero.description, locale);
+---
+
+<BaseLayout
+  locale={locale}
+  description={copy.hero.description}
+  ogType="website"
+  ogImage="/og-home.png"
+  ogImageAlt={copy.hero.ogAlt}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-6xl px-6 pt-12 pb-8 sm:px-8 sm:pt-16 sm:pb-10">
+    <div class="max-w-2xl">
+      <h1 class="text-4xl leading-[1.05] font-medium tracking-[-0.025em] text-ink sm:text-5xl">
+        {copy.hero.title}
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+        {copy.hero.description}
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 sm:px-8" aria-label={copy.hero.projectsRegionLabel}>
+    <CategoryFilter categories={categories} totalCount={projects.length} locale={locale} />
+
+    <div data-project-grid class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project, index) => (
+        <ProjectCard project={project} index={index} featured={index === 0} locale={locale} />
+      ))}
+    </div>
+  </section>
+
+  <SetupSection locale={locale} />
+</BaseLayout>

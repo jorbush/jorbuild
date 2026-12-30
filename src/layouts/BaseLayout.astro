@@ -4,10 +4,12 @@ import { ClientRouter } from 'astro:transitions';
 import SeoHead from '../components/SeoHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import { DEFAULT_LOCALE, type Locale, stripLocalePrefix } from '../i18n/ui';
 
 import '../styles/global.css';
 
 interface Props {
+  locale?: Locale;
   title?: string;
   description?: string;
   ogType?: 'website' | 'article';
@@ -18,13 +20,24 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description, ogType, ogImage, ogImageAlt, ogImageWidth, ogImageHeight, jsonLd } =
-  Astro.props;
-const isHome = Astro.url.pathname === '/';
+const {
+  locale = DEFAULT_LOCALE,
+  title,
+  description,
+  ogType,
+  ogImage,
+  ogImageAlt,
+  ogImageWidth,
+  ogImageHeight,
+  jsonLd,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const isHome = stripLocalePrefix(pathname) === '/';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -36,6 +49,7 @@ const isHome = Astro.url.pathname === '/';
       rel="stylesheet"
     />
     <SeoHead
+      locale={locale}
       title={title}
       description={description}
       ogType={ogType}
@@ -45,13 +59,40 @@ const isHome = Astro.url.pathname === '/';
       ogImageHeight={ogImageHeight}
       jsonLd={jsonLd}
     />
+    <script is:inline>
+      (() => {
+        const key = 'jorbuild-theme';
+        const resolveDark = () => {
+          try {
+            const saved = localStorage.getItem(key);
+            if (saved === 'dark') return true;
+            if (saved === 'light') return false;
+          } catch {}
+          return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        };
+
+        const applyTheme = (doc) => {
+          const isDark = resolveDark();
+          doc.documentElement.classList.toggle('dark', isDark);
+          const meta = doc.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', isDark ? '#161513' : '#f7f4ee');
+          }
+        };
+
+        applyTheme(document);
+        document.addEventListener('astro:before-swap', (event) => {
+          applyTheme(event.newDocument);
+        });
+      })();
+    </script>
     <ClientRouter />
   </head>
   <body class="flex min-h-dvh flex-col bg-paper text-ink antialiased">
-    <SiteHeader isHome={isHome} />
+    <SiteHeader locale={locale} pathname={pathname} isHome={isHome} />
     <main class="flex-1">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter locale={locale} />
   </body>
 </html>

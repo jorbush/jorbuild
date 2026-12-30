@@ -1,6 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 
+import { getLocalizedProject } from '../i18n/projects';
+import {
+  DEFAULT_LOCALE,
+  type Locale,
+  getProjectPath,
+  getUiCopy,
+  translateCategory,
+} from '../i18n/ui';
 import { formatMediaLabel } from '../lib/media';
 import type { ProjectEntry } from '../lib/projects';
 import FilamentSwatches from './FilamentSwatches.astro';
@@ -9,13 +17,18 @@ interface Props {
   project: ProjectEntry;
   index: number;
   featured?: boolean;
+  locale?: Locale;
 }
 
-const { project, index, featured = false } = Astro.props;
+const { project, index, featured = false, locale = DEFAULT_LOCALE } = Astro.props;
 const { data, id } = project;
-const cover = data.images[0];
-const mediaLabel = formatMediaLabel(data.images.length, Boolean(data.video));
+const localized = getLocalizedProject(project, locale);
+const copy = getUiCopy(locale);
+const cover = localized.images[0];
+const mediaLabel = formatMediaLabel(data.images.length, Boolean(data.video), locale);
 const seriesLabel = data.series ? `${data.series} · ${data.version}` : data.version;
+const categoryLabel = translateCategory(data.category, locale);
+const href = getProjectPath(id, locale);
 ---
 
 <article
@@ -25,9 +38,9 @@ const seriesLabel = data.series ? `${data.series} · ${data.version}` : data.ver
   class:list={['group flex flex-col', featured && 'sm:col-span-2 lg:col-span-3']}
 >
   <a
-    href={`/projects/${id}`}
+    href={href}
     class:list={[
-      'flex h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(31_27_22/0.05)] transition-[border-color,background-color] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado',
+      'flex h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(31_27_22/0.05)] transition-[border-color,background-color] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado dark:shadow-none',
       featured ? 'flex-col lg:grid lg:grid-cols-12' : 'flex-col',
     ]}
   >
@@ -62,7 +75,7 @@ const seriesLabel = data.series ? `${data.series} · ${data.version}` : data.ver
     >
       <div>
         <div class="mb-3 flex items-center justify-between gap-3 font-mono text-xs text-ink-muted">
-          <span>{data.category}</span>
+          <span>{categoryLabel}</span>
           <span class="tabular-nums">{seriesLabel}</span>
         </div>
 
@@ -73,7 +86,7 @@ const seriesLabel = data.series ? `${data.series} · ${data.version}` : data.ver
             featured ? 'text-2xl leading-tight sm:text-3xl' : 'text-lg leading-snug',
           ]}
         >
-          {data.title}
+          {localized.title}
         </h2>
 
         <p
@@ -82,28 +95,32 @@ const seriesLabel = data.series ? `${data.series} · ${data.version}` : data.ver
             !featured && 'line-clamp-2',
           ]}
         >
-          {data.summary}
+          {localized.summary}
         </p>
 
         {featured && (
           <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-xs">
             <div>
-              <dt class="font-mono text-ink-muted">Dimensions</dt>
+              <dt class="font-mono text-ink-muted">{copy.specs.dimensions}</dt>
               <dd class="mt-1 font-mono font-medium text-ink tabular-nums">
-                {data.specs.dimensions}
+                {localized.specs.dimensions}
               </dd>
             </div>
             <div>
-              <dt class="font-mono text-ink-muted">Filament weight</dt>
-              <dd class="mt-1 font-mono font-medium text-ink tabular-nums">{data.specs.weight}</dd>
+              <dt class="font-mono text-ink-muted">{copy.specs.weight}</dt>
+              <dd class="mt-1 font-mono font-medium text-ink tabular-nums">
+                {localized.specs.weight}
+              </dd>
             </div>
             <div>
-              <dt class="font-mono text-ink-muted">AMS swaps</dt>
-              <dd class="mt-1 font-mono font-medium text-ink tabular-nums">{data.specs.swaps}</dd>
+              <dt class="font-mono text-ink-muted">{copy.specs.swaps}</dt>
+              <dd class="mt-1 font-mono font-medium text-ink tabular-nums">
+                {localized.specs.swaps}
+              </dd>
             </div>
             <div>
-              <dt class="font-mono text-ink-muted">Hardware</dt>
-              <dd class="mt-1 font-medium text-ink">{data.specs.hardware}</dd>
+              <dt class="font-mono text-ink-muted">{copy.specs.hardware}</dt>
+              <dd class="mt-1 font-medium text-ink">{localized.specs.hardware}</dd>
             </div>
           </dl>
         )}
@@ -116,12 +133,12 @@ const seriesLabel = data.series ? `${data.series} · ${data.version}` : data.ver
         ]}
       >
         <div class="flex min-w-0 items-center gap-2">
-          <FilamentSwatches filaments={data.filaments} size="sm" />
-          <span class="truncate">{featured ? mediaLabel : data.specs.weight}</span>
+          <FilamentSwatches filaments={data.filaments} size="sm" locale={locale} />
+          <span class="truncate">{featured ? mediaLabel : localized.specs.weight}</span>
         </div>
 
         <span class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink-muted transition-colors duration-150 group-hover:text-ink">
-          <span>{featured ? 'View project' : mediaLabel}</span>
+          <span>{featured ? copy.card.viewProject : mediaLabel}</span>
           {featured && (
             <svg
               viewBox="0 0 24 24"

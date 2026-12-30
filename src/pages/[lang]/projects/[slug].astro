@@ -1,0 +1,37 @@
+---
+import ProjectDetailView from '../../../components/ProjectDetailView.astro';
+import type { NonDefaultLocale } from '../../../i18n/projects';
+import { getAdjacentProjects } from '../../../lib/project-utils';
+import { type ProjectEntry, getPublishedProjects } from '../../../lib/projects';
+
+export async function getStaticPaths() {
+  const locales: NonDefaultLocale[] = ['es', 'ca'];
+  const projects = await getPublishedProjects();
+
+  return locales.flatMap((lang) =>
+    projects.map((project, idx) => ({
+      params: { lang, slug: project.id },
+      props: {
+        project,
+        ...getAdjacentProjects(projects, idx),
+      },
+    })),
+  );
+}
+
+interface Props {
+  project: ProjectEntry;
+  prevProject: ProjectEntry | null;
+  nextProject: ProjectEntry | null;
+}
+
+const { lang } = Astro.params as { lang: NonDefaultLocale };
+const { project, prevProject, nextProject } = Astro.props;
+---
+
+<ProjectDetailView
+  project={project}
+  prevProject={prevProject}
+  nextProject={nextProject}
+  locale={lang}
+/>

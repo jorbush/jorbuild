@@ -1,21 +1,26 @@
 ---
+import { type Locale, getHomePath, getUiCopy } from '../i18n/ui';
 import BrandMark from './BrandMark.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
+  locale: Locale;
+  pathname: string;
   isHome: boolean;
 }
 
-const { isHome } = Astro.props;
+const { locale, pathname, isHome } = Astro.props;
+const copy = getUiCopy(locale);
+const homeHref = getHomePath(locale);
+const setupHref = `${homeHref}#setup`;
 ---
 
-<header
-  transition:persist
-  class="sticky top-0 z-40 border-b border-line bg-paper/92 backdrop-blur-sm"
->
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-8">
+<header class="sticky top-0 z-40 border-b border-line bg-paper/92 backdrop-blur-sm">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-6 sm:px-8">
     <a
-      href="/"
-      class="inline-flex items-center gap-2 rounded-lg text-ink transition-opacity duration-150 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-avocado"
+      href={homeHref}
+      class="inline-flex shrink-0 items-center gap-2 rounded-lg text-ink transition-opacity duration-150 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-avocado"
     >
       <span
         class="flex size-8 items-center justify-center rounded-lg bg-ink text-paper"
@@ -26,20 +31,27 @@ const { isHome } = Astro.props;
       <span class="text-base leading-none font-semibold">jorbuild</span>
     </a>
 
-    <nav aria-label="Primary" class="flex items-center gap-1">
-      <a
-        href="/"
-        aria-current={isHome ? 'page' : undefined}
-        class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-paper-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado aria-[current=page]:text-ink"
-      >
-        Projects
-      </a>
-      <a
-        href="/#setup"
-        class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-paper-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado"
-      >
-        Setup
-      </a>
-    </nav>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <nav aria-label={copy.nav.primaryLabel} class="hidden items-center gap-1 sm:flex">
+        <a
+          href={homeHref}
+          aria-current={isHome ? 'page' : undefined}
+          class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-paper-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado aria-[current=page]:text-ink"
+        >
+          {copy.nav.projects}
+        </a>
+        <a
+          href={setupHref}
+          class="inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:bg-paper-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado"
+        >
+          {copy.nav.setup}
+        </a>
+      </nav>
+
+      <span class="hidden h-4 w-px bg-line-strong sm:inline-block" aria-hidden="true"></span>
+
+      <LanguageSwitcher locale={locale} pathname={pathname} />
+      <ThemeToggle locale={locale} />
+    </div>
   </div>
 </header>

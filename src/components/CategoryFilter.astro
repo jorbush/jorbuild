@@ -1,34 +1,46 @@
 ---
+import { DEFAULT_LOCALE, type Locale, getUiCopy, translateCategory } from '../i18n/ui';
+
 interface Props {
   categories: readonly string[];
   totalCount: number;
+  locale?: Locale;
 }
 
-const { categories, totalCount } = Astro.props;
+const { categories, totalCount, locale = DEFAULT_LOCALE } = Astro.props;
+const copy = getUiCopy(locale).filter;
 ---
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-  <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
-    {categories.map((category, idx) => (
-      <button
-        type="button"
-        data-filter-btn
-        data-filter={category}
-        aria-pressed={idx === 0 ? 'true' : 'false'}
-        class:list={[
-          'inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 ease-workshop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]',
-          idx === 0
-            ? 'border-ink bg-ink text-paper'
-            : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink',
-        ]}
-      >
-        {category}
-      </button>
-    ))}
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label={copy.groupLabel}>
+    {categories.map((category, idx) => {
+      const label = category === 'All' ? copy.all : translateCategory(category, locale);
+      return (
+        <button
+          type="button"
+          data-filter-btn
+          data-filter={category}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class:list={[
+            'inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 ease-workshop focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado active:scale-[0.98]',
+            idx === 0
+              ? 'border-ink bg-ink text-paper'
+              : 'border-line bg-surface text-ink-secondary hover:border-line-strong hover:text-ink',
+          ]}
+        >
+          {label}
+        </button>
+      );
+    })}
   </div>
 
-  <p data-filter-count class="font-mono text-xs text-ink-muted tabular-nums">
-    {totalCount} {totalCount === 1 ? 'project' : 'projects'}
+  <p
+    data-filter-count
+    data-singular={copy.singular}
+    data-plural={copy.plural}
+    class="font-mono text-xs text-ink-muted tabular-nums"
+  >
+    {totalCount} {totalCount === 1 ? copy.singular : copy.plural}
   </p>
 </div>
 
@@ -65,7 +77,9 @@ const { categories, totalCount } = Astro.props;
       }
 
       if (countEl) {
-        const noun = visibleCount === 1 ? 'project' : 'projects';
+        const singular = countEl.dataset.singular ?? 'project';
+        const plural = countEl.dataset.plural ?? 'projects';
+        const noun = visibleCount === 1 ? singular : plural;
         countEl.textContent = `${visibleCount} ${noun}`;
       }
     };

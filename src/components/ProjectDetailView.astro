@@ -1,0 +1,150 @@
+---
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+
+import { getLocalizedProject } from '../i18n/projects';
+import { DEFAULT_LOCALE, type Locale, getHomePath, getUiCopy, translateCategory } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { ProjectEntry } from '../lib/projects';
+import { DEFAULT_SITE_URL, buildProjectJsonLd, toAbsoluteUrl } from '../lib/seo';
+import AdjacentProjectsNav from './AdjacentProjectsNav.astro';
+import MediaGallery from './MediaGallery.astro';
+import ProjectSpecsCard from './ProjectSpecsCard.astro';
+
+interface Props {
+  project: ProjectEntry;
+  prevProject: ProjectEntry | null;
+  nextProject: ProjectEntry | null;
+  locale?: Locale;
+}
+
+const { project, prevProject, nextProject, locale = DEFAULT_LOCALE } = Astro.props;
+const { data, id } = project;
+const localized = getLocalizedProject(project, locale);
+const copy = getUiCopy(locale);
+const categoryLabel = translateCategory(data.category, locale);
+const homeHref = getHomePath(locale);
+
+const { Content } = await render(project);
+
+const cover = localized.images[0];
+const ogImageAsset = cover
+  ? await getImage({ src: cover.src, width: 1200, format: 'jpeg' })
+  : undefined;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? DEFAULT_SITE_URL;
+const jsonLd = buildProjectJsonLd({
+  siteUrl,
+  slug: id,
+  title: localized.title,
+  description: localized.summary,
+  imageUrl: ogImageAsset ? toAbsoluteUrl(ogImageAsset.src, siteUrl) : undefined,
+  datePublished: data.date,
+  category: categoryLabel,
+  material: localized.specs.material,
+  sourceUrl: data.sourceUrl,
+  videoUrl: data.video?.url,
+  locale,
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={localized.title}
+  description={localized.summary}
+  ogType="article"
+  ogImage={ogImageAsset?.src}
+  ogImageAlt={cover?.alt}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-6xl px-6 pt-8 sm:px-8 sm:pt-12">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <a
+        href={homeHref}
+        class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="size-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5M11 18l-6-6 6-6" />
+        </svg>
+        <span>{copy.detail.allProjects}</span>
+      </a>
+
+      <div class="flex items-center gap-2 font-mono text-xs text-ink-muted">
+        <span>{categoryLabel}</span>
+        <span class="text-line-strong" aria-hidden="true">
+          /
+        </span>
+        <span class="tabular-nums">
+          {data.series ? `${data.series} ${data.version}` : data.version}
+        </span>
+      </div>
+    </div>
+
+    <header class="max-w-3xl">
+      <h1
+        transition:name={`project-title-${id}`}
+        class="text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-ink sm:text-4xl"
+      >
+        {localized.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-secondary sm:text-lg">
+        {localized.summary}
+      </p>
+    </header>
+
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-7">
+        <MediaGallery
+          projectId={id}
+          images={localized.images}
+          video={localized.video}
+          locale={locale}
+        />
+      </div>
+
+      <ProjectSpecsCard
+        specs={localized.specs}
+        filaments={data.filaments}
+        sourceUrl={data.sourceUrl}
+        sourceLabel={data.sourceLabel}
+        videoUrl={data.video?.url}
+        locale={locale}
+      />
+    </div>
+
+    <div class="mt-16 border-t border-line pt-12">
+      <div class="build-notes max-w-3xl">
+        {localized.notes ? (
+          localized.notes.map((section) => (
+            <>
+              <h2>{section.heading}</h2>
+              {section.intro && <p>{section.intro}</p>}
+              {section.bullets.length > 0 && (
+                <ul>
+                  {section.bullets.map((bullet) => (
+                    <li>
+                      <strong>{bullet.label}:</strong> {bullet.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ))
+        ) : (
+          <Content />
+        )}
+      </div>
+    </div>
+
+    <AdjacentProjectsNav prevProject={prevProject} nextProject={nextProject} locale={locale} />
+  </article>
+</BaseLayout>

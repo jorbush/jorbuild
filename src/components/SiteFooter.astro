@@ -1,10 +1,18 @@
 ---
+import { type Locale, getUiCopy } from '../i18n/ui';
 import { SITE_LINKS } from '../lib/seo';
 
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getUiCopy(locale);
+
 const footerLinks = [
-  { label: 'MakerWorld', href: SITE_LINKS.makerworld },
-  { label: 'GitHub', href: SITE_LINKS.github },
-  { label: 'Repo', href: SITE_LINKS.sourceRepo },
+  { label: copy.footer.makerworld, href: SITE_LINKS.makerworld },
+  { label: copy.footer.github, href: SITE_LINKS.github },
+  { label: copy.footer.repo, href: SITE_LINKS.sourceRepo },
 ] as const;
 ---
 
@@ -12,7 +20,10 @@ const footerLinks = [
   <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
     <span class="text-sm font-medium text-ink">jorbuild</span>
 
-    <nav aria-label="External links" class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono">
+    <nav
+      aria-label={copy.nav.externalLabel}
+      class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono"
+    >
       {footerLinks.map((link) => (
         <a
           href={link.href}

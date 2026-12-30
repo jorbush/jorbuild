@@ -44,5 +44,7 @@ describe('formatMediaLabel', () => {
   it('appends video suffix when a demo video exists', () => {
     expect(formatMediaLabel(1, true)).toBe('1 photo · video');
     expect(formatMediaLabel(2, true)).toBe('2 photos · video');
+    expect(formatMediaLabel(2, true, 'es')).toBe('2 fotos · vídeo');
+    expect(formatMediaLabel(1, false, 'ca')).toBe('1 foto');
   });
 });

@@ -1,7 +1,9 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Warm workbench neutral ramp (from unslop warm light tokens) */
+  /* Warm workbench neutral ramp (light defaults, overridden in html.dark) */
   --color-paper: #f7f4ee;
   --color-surface: #fdfbf7;
   --color-paper-alt: #efe9df;
@@ -13,7 +15,7 @@
   --color-ink-secondary: #5e554a;
   --color-ink-muted: #7b7266;
 
-  /* Single restrained accent drawn from the matte Avocado Green PETG filament */
+  /* Single restrained accent drawn from matte Avocado Green PETG */
   --color-avocado: #3f5e2e;
   --color-avocado-soft: #96b874;
   --color-avocado-tint: #e8efe1;
@@ -24,6 +26,24 @@
 
   /* Single easing curve across UI and View Transitions */
   --ease-workshop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-paper: #161513;
+  --color-surface: #1c1a18;
+  --color-paper-alt: #262421;
+  --color-line: rgb(239 233 222 / 0.08);
+  --color-line-strong: rgb(239 233 222 / 0.18);
+  --color-ink: #efe9de;
+  --color-ink-secondary: #aaa398;
+  --color-ink-muted: #8a847a;
+  --color-avocado: #96b874;
+  --color-avocado-tint: #283321;
 }
 
 @layer base {

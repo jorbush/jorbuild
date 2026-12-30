@@ -1,16 +1,19 @@
 ---
+import { DEFAULT_LOCALE, type Locale, getUiCopy } from '../i18n/ui';
 import { FILAMENT_META, type FilamentKey } from '../lib/filaments';
 
 interface Props {
   filaments: readonly FilamentKey[];
   size?: 'sm' | 'md';
+  locale?: Locale;
 }
 
-const { filaments, size = 'sm' } = Astro.props;
+const { filaments, size = 'sm', locale = DEFAULT_LOCALE } = Astro.props;
 const dotSize = size === 'sm' ? 'size-2.5' : 'size-3';
+const ariaLabel = getUiCopy(locale).card.filamentColorsLabel;
 ---
 
-<div class="inline-flex items-center gap-1.5" aria-label="Filament colors">
+<div class="inline-flex items-center gap-1.5" aria-label={ariaLabel}>
   {filaments.map((filament) => {
     const meta = FILAMENT_META[filament];
     return (

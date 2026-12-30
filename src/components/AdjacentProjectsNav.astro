@@ -1,21 +1,27 @@
 ---
+import { getLocalizedProject } from '../i18n/projects';
+import { DEFAULT_LOCALE, type Locale, getProjectPath, getUiCopy } from '../i18n/ui';
 import type { ProjectEntry } from '../lib/projects';
 
 interface Props {
   prevProject: ProjectEntry | null;
   nextProject: ProjectEntry | null;
+  locale?: Locale;
 }
 
-const { prevProject, nextProject } = Astro.props;
+const { prevProject, nextProject, locale = DEFAULT_LOCALE } = Astro.props;
+const copy = getUiCopy(locale).detail;
+const prevTitle = prevProject ? getLocalizedProject(prevProject, locale).title : null;
+const nextTitle = nextProject ? getLocalizedProject(nextProject, locale).title : null;
 ---
 
 <nav
-  aria-label="Adjacent projects"
+  aria-label={copy.adjacentLabel}
   class="mt-16 grid grid-cols-1 gap-4 border-t border-line pt-8 sm:grid-cols-2"
 >
   {prevProject ? (
     <a
-      href={`/projects/${prevProject.id}`}
+      href={getProjectPath(prevProject.id, locale)}
       class="group flex flex-col rounded-xl border border-line bg-surface p-5 transition-[border-color,background-color] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado"
     >
       <span class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted">
@@ -31,10 +37,10 @@ const { prevProject, nextProject } = Astro.props;
         >
           <path d="M19 12H5M11 18l-6-6 6-6" />
         </svg>
-        <span>Previous project</span>
+        <span>{copy.previousProject}</span>
       </span>
       <span class="mt-2 text-base font-medium text-ink transition-colors duration-150 group-hover:text-avocado">
-        {prevProject.data.title}
+        {prevTitle}
       </span>
     </a>
   ) : (
@@ -43,11 +49,11 @@ const { prevProject, nextProject } = Astro.props;
 
   {nextProject && (
     <a
-      href={`/projects/${nextProject.id}`}
+      href={getProjectPath(nextProject.id, locale)}
       class="group flex flex-col items-start rounded-xl border border-line bg-surface p-5 transition-[border-color,background-color] duration-150 ease-workshop hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avocado sm:items-end"
     >
       <span class="inline-flex items-center gap-2 font-mono text-xs text-ink-muted">
-        <span>Next project</span>
+        <span>{copy.nextProject}</span>
         <svg
           viewBox="0 0 24 24"
           class="size-4"
@@ -62,7 +68,7 @@ const { prevProject, nextProject } = Astro.props;
         </svg>
       </span>
       <span class="mt-2 text-base font-medium text-ink transition-colors duration-150 group-hover:text-avocado">
-        {nextProject.data.title}
+        {nextTitle}
       </span>
     </a>
   )}

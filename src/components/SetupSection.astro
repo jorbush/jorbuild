@@ -2,7 +2,15 @@
 import { Image } from 'astro:assets';
 
 import setupIllustration from '../assets/setup/bambu-a1-setup.jpg';
+import { type Locale, getUiCopy } from '../i18n/ui';
 import { FILAMENT_META, SETUP_FILAMENTS } from '../lib/filaments';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = getUiCopy(locale).setup;
 ---
 
 <section
@@ -10,46 +18,43 @@ import { FILAMENT_META, SETUP_FILAMENTS } from '../lib/filaments';
   class="mx-auto mt-16 max-w-6xl px-6 sm:mt-20 sm:px-8"
   aria-labelledby="setup-heading"
 >
-  <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(31_27_22/0.05)] lg:grid lg:grid-cols-12">
+  <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgb(31_27_22/0.05)] lg:grid lg:grid-cols-12 dark:shadow-none">
     <div class="flex items-center justify-center bg-surface p-6 sm:p-8 lg:col-span-6">
-      <Image
-        src={setupIllustration}
-        alt="Minimalist technical illustration of a Bambu Lab A1 3D printer with an AMS Lite stand loaded with black, white, avocado green and silk gold filament spools"
-        widths={[560, 880, 1200]}
-        sizes="(max-width: 1024px) 100vw, 48vw"
-        loading="lazy"
-        class="h-auto w-full max-w-lg object-contain mix-blend-multiply"
-      />
+      <div class="flex w-full max-w-lg items-center justify-center rounded-xl transition-colors duration-150 dark:border dark:border-line dark:bg-[#f2ede3] dark:p-4">
+        <Image
+          src={setupIllustration}
+          alt={copy.illustrationAlt}
+          widths={[560, 880, 1200]}
+          sizes="(max-width: 1024px) 100vw, 48vw"
+          loading="lazy"
+          class="h-auto w-full object-contain mix-blend-multiply"
+        />
+      </div>
     </div>
 
     <div class="flex flex-col justify-center border-t border-line p-6 sm:p-8 lg:col-span-6 lg:border-t-0 lg:border-l">
-      <p class="font-mono text-xs text-ink-muted">Setup</p>
+      <p class="font-mono text-xs text-ink-muted">{copy.eyebrow}</p>
       <h2 id="setup-heading" class="mt-2 text-2xl leading-snug font-medium text-ink">
-        On the workbench
+        {copy.heading}
       </h2>
-      <p class="mt-2 max-w-md text-sm leading-relaxed text-ink-secondary">
-        Everything here is modeled parametrically in code and printed at home on a single desktop
-        rig
-      </p>
+      <p class="mt-2 max-w-md text-sm leading-relaxed text-ink-secondary">{copy.description}</p>
 
       <dl class="mt-6 grid grid-cols-1 gap-6 border-t border-line pt-6 sm:grid-cols-2">
         <div>
-          <dt class="font-mono text-xs text-ink-muted">Printer</dt>
+          <dt class="font-mono text-xs text-ink-muted">{copy.printerLabel}</dt>
           <dd class="mt-2 text-sm font-medium text-ink">Bambu Lab A1 + AMS Lite</dd>
-          <dd class="mt-1 text-xs text-ink-secondary tabular-nums">
-            0.4 mm nozzle · Textured PEI plate
-          </dd>
+          <dd class="mt-1 text-xs text-ink-secondary tabular-nums">{copy.printerMeta}</dd>
         </div>
 
         <div>
-          <dt class="font-mono text-xs text-ink-muted">CAD</dt>
+          <dt class="font-mono text-xs text-ink-muted">{copy.cadLabel}</dt>
           <dd class="mt-2 text-sm font-medium text-ink">Build123d / OpenCASCADE</dd>
-          <dd class="mt-1 text-xs text-ink-secondary">Python scripts → STEP, STL and .3MF</dd>
+          <dd class="mt-1 text-xs text-ink-secondary">{copy.cadMeta}</dd>
         </div>
       </dl>
 
       <div class="mt-6 border-t border-line pt-6">
-        <h3 class="font-mono text-xs text-ink-muted">Filaments</h3>
+        <h3 class="font-mono text-xs text-ink-muted">{copy.filamentsLabel}</h3>
         <ul class="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
           {SETUP_FILAMENTS.map((key) => {
             const meta = FILAMENT_META[key];
