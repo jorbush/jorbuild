@@ -22,6 +22,48 @@ const PROJECT_TRANSLATIONS: Record<
   string,
   Partial<Record<NonDefaultLocale, ProjectTranslation>>
 > = {
+  'moka-pot-handle': {
+    es: {
+      title: 'Mango de cafetera moka',
+      summary:
+        'Mango de repuesto en PETG de espiga completa en 3 piezas sin soportes para cafetera moka octogonal de 9 tazas, calibrado con galgas de prueba de 10 minutos',
+      specs: {
+        dimensions: 'Cafetera 103 mm · espiga 4,20 mm · 10,5° inclinación',
+        weight: '~26,7 g PETG',
+        colors: '1 color (negro)',
+        swaps: '0 cambios de AMS',
+        material: 'PETG Basic negro',
+        hardware: 'Pasador original de acero Ø 2,4 mm',
+        supports: 'Ninguno (0% voladizos)',
+      },
+      captions: [
+        'Cafetera moka octogonal de 9 tazas de vuelta en servicio diario con su mango de PETG negro mate perfectamente nivelado',
+        'Primer plano lateral con la compensación de 10,5°, el cuello ventilado con rotura térmica y el pasador en diamante de 45° a ras',
+        'Vista trasera en tres cuartos — la funda de 8 facetas repite la geometría octogonal del cuerpo de aluminio y el pomo de la tapa',
+        'Núcleo de espiga completa fijado con el pasador en el soporte antes de deslizar la funda octogonal impresa en vertical',
+      ],
+    },
+    ca: {
+      title: 'Mànec de cafetera moka',
+      summary:
+        'Mànec de recanvi en PETG d’espiga completa en 3 peces sense suports per a cafetera moka octogonal de 9 tasses, calibrat amb galgues de prova de 10 minuts',
+      specs: {
+        dimensions: 'Cafetera 103 mm · espiga 4,20 mm · 10,5° inclinació',
+        weight: '~26,7 g PETG',
+        colors: '1 color (negre)',
+        swaps: '0 canvis d’AMS',
+        material: 'PETG Basic negre',
+        hardware: 'Passador original d’acer Ø 2,4 mm',
+        supports: 'Cap (0% voladissos)',
+      },
+      captions: [
+        'Cafetera moka octogonal de 9 tasses de nou en servei diari amb el seu mànec de PETG negre mat perfectament anivellat',
+        'Primer pla lateral amb la compensació de 10,5°, el coll ventilat amb trencament tèrmic i el passador en diamant de 45° arran',
+        'Vista posterior en tres quarts — la funda de 8 facetes repeteix la geometria octogonal del cos d’alumini i el pom de la tapa',
+        'Nucli d’espiga completa fixat amb el passador al suport abans de fer lliscar la funda octogonal impresa en vertical',
+      ],
+    },
+  },
   trophy: {
     es: {
       title: 'Trofeo Jorbites',

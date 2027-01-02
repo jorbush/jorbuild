@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 import { getLocalizedProject } from '../i18n/projects';
 import { DEFAULT_LOCALE, type Locale, getHomePath, getUiCopy, translateCategory } from '../i18n/ui';
@@ -25,7 +25,12 @@ const copy = getUiCopy(locale);
 const categoryLabel = translateCategory(data.category, locale);
 const homeHref = getHomePath(locale);
 
-const { Content } = await render(project);
+const localizedNoteEntry =
+  locale === DEFAULT_LOCALE
+    ? undefined
+    : (await getCollection('projectNotes')).find((entry) => entry.id === `${id}.${locale}`);
+
+const { Content } = localizedNoteEntry ? await render(localizedNoteEntry) : await render(project);
 
 const cover = localized.images[0];
 const ogImageAsset = cover
@@ -122,8 +127,8 @@ const jsonLd = buildProjectJsonLd({
     </div>
 
     <div class="mt-16 border-t border-line pt-12">
-      <div class="build-notes max-w-3xl">
-        {localized.notes ? (
+      <div class="build-notes max-w-4xl">
+        {!localizedNoteEntry && localized.notes ? (
           localized.notes.map((section) => (
             <>
               <h2>{section.heading}</h2>
